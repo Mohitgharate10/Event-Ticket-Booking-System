@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { errorHandler } from './middleware/errorHandler';
 import { authRouter } from './modules/auth/auth.routes';
+import { eventsRouter } from './modules/events/events.routes';
 
 /**
  * Builds and configures the Express application without binding to a port,
@@ -18,6 +19,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventsRouter);
 
   app.use(errorHandler);
 
