@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# SQLite database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Coverage temp outputs (keep committed test reports if generated)
+backend/coverage/
+frontend/coverage/
+
+# Assessment PDFs (local reference only)
+*.pdf
