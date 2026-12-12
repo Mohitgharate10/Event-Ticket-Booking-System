@@ -4,7 +4,7 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import {
   addSeatsHandler,
   bookEventHandler,
-} from '../bookings/bookings.routes';
+} from '../bookings/bookings.controller';
 import {
   createEventHandler,
   deleteEventHandler,
@@ -22,5 +22,5 @@ eventsRouter.get('/search', asyncHandler(searchEventsHandler));
 eventsRouter.post('/', requireAdmin, asyncHandler(createEventHandler));
 eventsRouter.put('/:id', requireAdmin, asyncHandler(updateEventHandler));
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(deleteEventHandler));
-eventsRouter.post('/:id/book', bookEventHandler);
-eventsRouter.post('/:id/add-seats', requireAdmin, addSeatsHandler);
+eventsRouter.post('/:id/book', asyncHandler(bookEventHandler));
+eventsRouter.post('/:id/add-seats', requireAdmin, asyncHandler(addSeatsHandler));
