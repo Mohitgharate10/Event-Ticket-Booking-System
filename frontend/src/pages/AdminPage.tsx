@@ -1,7 +1,9 @@
 import { Pencil, PlusCircle, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { bookingsApi, eventsApi } from '../api/client';
+import AlertBanner from '../components/AlertBanner';
 import type { EventItem } from '../types';
+import { formatCurrency, formatEventDateTime } from '../utils/formatters';
 
 interface EventFormState {
   eventCode: string;
@@ -149,23 +151,8 @@ export default function AdminPage() {
         </p>
       </div>
 
-      {feedback && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          {feedback}
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      {feedback && <AlertBanner variant="success" message={feedback} />}
+      {error && <AlertBanner variant="error" message={error} />}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-bold text-slate-900">
@@ -362,12 +349,8 @@ export default function AdminPage() {
                   </div>
                   <h3 className="mt-1 font-bold text-slate-900">{event.name}</h3>
                   <p className="text-sm text-slate-600">
-                    {event.venue} •{' '}
-                    {new Date(event.dateTime).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}{' '}
-                    • ₹{event.ticketPrice} •{' '}
+                    {event.venue} • {formatEventDateTime(event.dateTime)} •{' '}
+                    {formatCurrency(event.ticketPrice)} •{' '}
                     <strong className="text-slate-900">
                       {event.seatsAvailable} seats
                     </strong>

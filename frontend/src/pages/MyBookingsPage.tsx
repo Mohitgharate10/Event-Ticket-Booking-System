@@ -1,7 +1,9 @@
 import { Calendar, MapPin, TicketCheck, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { bookingsApi } from '../api/client';
+import AlertBanner from '../components/AlertBanner';
 import type { BookingItem } from '../types';
+import { formatCurrency, formatEventDateTime } from '../utils/formatters';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
@@ -60,23 +62,8 @@ export default function MyBookingsPage() {
         </div>
       </div>
 
-      {feedback && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          {feedback}
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      {feedback && <AlertBanner variant="success" message={feedback} />}
+      {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
         <div className="py-12 text-center text-sm text-slate-500">
@@ -135,23 +122,13 @@ export default function MyBookingsPage() {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar className="h-4 w-4 text-slate-400" />
-                        {new Date(booking.event.dateTime).toLocaleString(
-                          undefined,
-                          {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          }
-                        )}
+                        {formatEventDateTime(booking.event.dateTime)}
                       </span>
                     </div>
                   )}
 
                   <p className="text-xs text-slate-400">
-                    Booked on{' '}
-                    {new Date(booking.bookedAt).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
+                    Booked on {formatEventDateTime(booking.bookedAt)}
                   </p>
                 </div>
 
@@ -162,7 +139,7 @@ export default function MyBookingsPage() {
                       {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
                     </p>
                     <p className="text-lg font-bold text-indigo-600">
-                      ₹{booking.totalPrice.toLocaleString()}
+                      {formatCurrency(booking.totalPrice)}
                     </p>
                   </div>
 

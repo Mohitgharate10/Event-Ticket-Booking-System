@@ -1,20 +1,18 @@
-import {
-  Calendar,
-  MapPin,
-  Search,
-  Sparkles,
-  Ticket,
-  Users,
-} from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { bookingsApi, eventsApi } from '../api/client';
+import AlertBanner from '../components/AlertBanner';
+import EventCard from '../components/EventCard';
 import type { EventItem, SearchFilters } from '../types';
 
-const CATEGORY_STYLES: Record<string, string> = {
-  concert: 'bg-purple-100 text-purple-800',
-  conference: 'bg-sky-100 text-sky-800',
-  sports: 'bg-emerald-100 text-emerald-800',
-  theatre: 'bg-amber-100 text-amber-800',
+const EMPTY_FILTERS: SearchFilters = {
+  name: '',
+  venue: '',
+  category: '',
+  startDate: '',
+  endDate: '',
+  minPrice: '',
+  maxPrice: '',
 };
 
 export default function EventsDashboardPage() {
@@ -26,16 +24,7 @@ export default function EventsDashboardPage() {
   const [bookingIdInProgress, setBookingIdInProgress] = useState<number | null>(
     null
   );
-
-  const [filters, setFilters] = useState<SearchFilters>({
-    name: '',
-    venue: '',
-    category: '',
-    startDate: '',
-    endDate: '',
-    minPrice: '',
-    maxPrice: '',
-  });
+  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
 
   async function loadUpcomingEvents() {
     setLoading(true);
@@ -76,15 +65,7 @@ export default function EventsDashboardPage() {
   }
 
   async function handleResetFilters() {
-    setFilters({
-      name: '',
-      venue: '',
-      category: '',
-      startDate: '',
-      endDate: '',
-      minPrice: '',
-      maxPrice: '',
-    });
+    setFilters(EMPTY_FILTERS);
     setFeedback(null);
     await loadUpcomingEvents();
   }
@@ -116,21 +97,17 @@ export default function EventsDashboardPage() {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 p-6 text-white shadow-md sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Upcoming Live Experiences</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Explore & Book Events
-            </h1>
-            <p className="mt-1 text-sm text-indigo-100">
-              Filter by category, venue, date, or budget and reserve your seats
-              instantly.
-            </p>
-          </div>
+        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Upcoming Live Experiences</span>
         </div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Explore & Book Events
+        </h1>
+        <p className="mt-1 text-sm text-indigo-100">
+          Filter by category, venue, date, or budget and reserve your seats
+          instantly.
+        </p>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -271,23 +248,8 @@ export default function EventsDashboardPage() {
         </form>
       </section>
 
-      {feedback && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          {feedback}
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      {feedback && <AlertBanner variant="success" message={feedback} />}
+      {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
         <div className="py-12 text-center text-sm text-slate-500">
@@ -301,120 +263,18 @@ export default function EventsDashboardPage() {
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => {
-            const hasStarted = new Date(event.dateTime) <= new Date();
-            const isSoldOut = event.seatsAvailable <= 0;
-            const disabled = hasStarted || isSoldOut;
-            const rawQty = ticketCounts[event.id] ?? '1';
-            const qty = Math.max(1, Number(rawQty) || 1);
-            const badgeStyle =
-              CATEGORY_STYLES[event.category.toLowerCase()] ||
-              'bg-slate-100 text-slate-800';
-
-            return (
-              <article
-                key={event.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
-              >
-                <div>
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}
-                    >
-                      {event.category}
-                    </span>
-                    <span className="font-mono text-xs font-medium text-slate-400">
-                      {event.eventCode}
-                    </span>
-                  </div>
-
-                  <h2 className="text-lg font-bold text-slate-900">
-                    {event.name}
-                  </h2>
-
-                  <div className="mt-3 space-y-1.5 text-sm text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>{event.venue}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>
-                        {new Date(event.dateTime).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span
-                        className={
-                          isSoldOut
-                            ? 'font-semibold text-rose-600'
-                            : 'font-medium text-slate-700'
-                        }
-                      >
-                        {event.seatsAvailable} seats left
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <div className="mb-3 flex items-baseline justify-between">
-                    <span className="text-xs font-medium uppercase text-slate-400">
-                      Price per ticket
-                    </span>
-                    <span className="text-xl font-bold text-slate-900">
-                      ₹{event.ticketPrice.toLocaleString()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      aria-label={`Tickets for ${event.name}`}
-                      min={1}
-                      max={Math.max(1, event.seatsAvailable)}
-                      disabled={disabled}
-                      value={rawQty}
-                      onChange={(e) => {
-                        setTicketCounts((prev) => ({
-                          ...prev,
-                          [event.id]: e.target.value,
-                        }));
-                      }}
-                      className="w-20 rounded-lg border border-slate-300 px-2.5 py-2 text-center text-sm font-medium focus:border-indigo-500 focus:outline-none disabled:bg-slate-100"
-                    />
-                    <button
-                      type="button"
-                      disabled={disabled || bookingIdInProgress === event.id}
-                      onClick={() => handleBook(event)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-                    >
-                      <Ticket className="h-4 w-4" />
-                      <span>
-                        {isSoldOut
-                          ? 'Sold Out'
-                          : hasStarted
-                            ? 'Event Started'
-                            : bookingIdInProgress === event.id
-                              ? 'Booking...'
-                              : 'Book'}
-                      </span>
-                    </button>
-                  </div>
-
-                  {!disabled && (
-                    <p className="mt-2 text-right text-xs text-slate-500">
-                      Total: ₹{(event.ticketPrice * qty).toLocaleString()}
-                    </p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              rawQuantity={ticketCounts[event.id] ?? '1'}
+              isBooking={bookingIdInProgress === event.id}
+              onQuantityChange={(next) =>
+                setTicketCounts((prev) => ({ ...prev, [event.id]: next }))
+              }
+              onBook={handleBook}
+            />
+          ))}
         </div>
       )}
     </div>
