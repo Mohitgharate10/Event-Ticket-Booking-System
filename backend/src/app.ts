@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { errorHandler } from './middleware/errorHandler';
+import { authRouter } from './modules/auth/auth.routes';
 
 /**
  * Builds and configures the Express application without binding to a port,
@@ -15,6 +16,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use(errorHandler);
 
