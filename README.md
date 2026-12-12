@@ -160,11 +160,20 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full test run and coverage breakd
 
 ## Screenshots
 
-> Add screenshots of your running app inside `docs/screenshots/` before final submission:
-> - `docs/screenshots/login.png` — Login / Registration page
-> - `docs/screenshots/events-dashboard.png` — Upcoming Events Dashboard & Search Filters
-> - `docs/screenshots/my-bookings.png` — My Bookings & Cancellation view
-> - `docs/screenshots/admin-panel.png` — Admin Event & Seat Management Console
+### Login & Registration
+![Login Page](docs/screenshots/login.jpg)
+
+### Upcoming Events Dashboard & Search Filters
+![Events Dashboard](docs/screenshots/events-dashboard.jpg)
+
+### Ticket Booking & Sold-Out State
+![Events Booking](docs/screenshots/events-booking.png)
+
+### My Bookings & Cancellation
+![My Bookings](docs/screenshots/my-bookings.png)
+
+### Admin Event & Seat Management
+![Admin Panel](docs/screenshots/admin-panel.png)
 
 ---
 
